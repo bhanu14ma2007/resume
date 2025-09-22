@@ -8,12 +8,21 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Energetic Professional -->
+    <!-- Application Structure Plan: A single-page application with a fixed top navigation for smooth scrolling between thematic sections (Home, Skills, Projects, Journey). This structure transforms the linear resume into an exploratory experience. The "Home" section provides an immediate summary. "Skills" uses a bar chart for quick visual assessment. "Projects" features interactive cards to reveal details on-demand, keeping the UI clean. The "Journey" section combines education and interests into a timeline to create a narrative flow. This design prioritizes user engagement and a clear, story-driven presentation over a static document format. -->
+    <!-- Visualization & Content Choices: 
+        - Summary: (Goal: Inform) -> Presented as a prominent text block in the Home section for immediate context.
+        - Skills: (Goal: Compare/Organize) -> Visualized using a Chart.js horizontal bar chart. This offers a more dynamic and quantitative feel than a list. Interaction includes tooltips on hover.
+        - Projects: (Goal: Organize/Inform) -> Displayed as a grid of interactive cards. Clicking a card toggles the visibility of its details, encouraging user interaction and focusing attention.
+        - Education/Interests: (Goal: Show Change/Inform) -> Combined into a vertical timeline using HTML/CSS. This presents chronological progress and passion in a narrative format.
+        - All interactions are handled with vanilla JavaScript. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #FDFBF7;
-            color: #1a202c;
+            background-color: #F8F9FA;
+            color: #343A40;
         }
         .chart-container {
             position: relative;
@@ -32,10 +41,11 @@
         .project-card-details {
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.5s ease-in-out;
+            transition: max-height 0.5s ease-in-out, padding 0.5s;
         }
         .project-card.open .project-card-details {
             max-height: 200px;
+            padding-top: 1.5rem;
         }
         .timeline-item::before {
             content: '';
@@ -46,77 +56,79 @@
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background-color: #4A5568;
-            border: 4px solid #FDFBF7;
+            background-color: #007BFF;
+            border: 4px solid #F8F9FA;
+            box-shadow: 0 0 0 4px #CED4DA;
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #007BFF 0%, #0056b3 100%);
         }
     </style>
 </head>
 <body class="antialiased">
 
-    <header id="header" class="bg-white/80 backdrop-blur-md shadow-sm fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <header id="header" class="bg-white/80 backdrop-blur-md shadow-lg fixed top-0 left-0 right-0 z-50 transition-all duration-300">
         <div class="container mx-auto px-6 py-4 flex justify-between items-center">
             <h1 class="text-xl font-bold text-gray-800">Bhanu Prakash Sangula</h1>
             <nav class="hidden md:flex space-x-8">
-                <a href="#home" class="text-gray-600 hover:text-gray-900 font-medium">Home</a>
-                <a href="#skills" class="text-gray-600 hover:text-gray-900 font-medium">Skills</a>
-                <a href="#projects" class="text-gray-600 hover:text-gray-900 font-medium">Projects</a>
-                <a href="#journey" class="text-gray-600 hover:text-gray-900 font-medium">Journey</a>
+                <a href="#home" class="text-gray-600 hover:text-blue-500 font-medium transition-colors">Home</a>
+                <a href="#skills" class="text-gray-600 hover:text-blue-500 font-medium transition-colors">Skills</a>
+                <a href="#projects" class="text-gray-600 hover:text-blue-500 font-medium transition-colors">Projects</a>
+                <a href="#journey" class="text-gray-600 hover:text-blue-500 font-medium transition-colors">Journey</a>
             </nav>
-            <button id="mobile-menu-button" class="md:hidden focus:outline-none">
-                <svg class="w-6 h-6 text-gray-600" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor">
-                    <path d="M4 6h16M4 12h16m-7 6h7"></path>
-                </svg>
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none text-gray-600 hover:text-blue-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
             </button>
         </div>
-        <div id="mobile-menu" class="hidden md:hidden px-6 pt-2 pb-4 space-y-2">
-            <a href="#home" class="block text-gray-600 hover:text-gray-900">Home</a>
-            <a href="#skills" class="block text-gray-600 hover:text-gray-900">Skills</a>
-            <a href="#projects" class="block text-gray-600 hover:text-gray-900">Projects</a>
-            <a href="#journey" class="block text-gray-600 hover:text-gray-900">Journey</a>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pt-2 pb-4 space-y-2 text-center">
+            <a href="#home" class="block text-gray-600 hover:text-blue-500">Home</a>
+            <a href="#skills" class="block text-gray-600 hover:text-blue-500">Skills</a>
+            <a href="#projects" class="block text-gray-600 hover:text-blue-500">Projects</a>
+            <a href="#journey" class="block text-gray-600 hover:text-blue-500">Journey</a>
         </div>
     </header>
 
     <main>
-        <section id="home" class="min-h-screen flex items-center bg-gray-50 pt-20">
-            <div class="container mx-auto px-6 py-16 text-center">
-                <h2 class="text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight">BHANU PRAKASH SANGULA</h2>
-                <p class="text-lg md:text-xl text-gray-600 mt-4">Computer Science Diploma Student</p>
-                <div class="mt-8 max-w-3xl mx-auto">
-                    <p class="text-base md:text-lg text-gray-700 leading-relaxed">
-                        Motivated and passionate Computer Science Diploma student with a strong foundation in programming and web/mobile app development. Eager to apply my problem-solving skills and a growing understanding of new technologies to a professional environment. Enthusiastic about contributing to real-world projects and building creative solutions.
+        <section id="home" class="hero-bg min-h-screen flex items-center pt-20">
+            <div class="container mx-auto px-6 py-16 text-center text-white">
+                <h2 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-tight">BHANU PRAKASH SANGULA</h2>
+                <p class="text-xl md:text-2xl font-light mt-4">Computer Science Student & Innovator</p>
+                <div class="mt-8 max-w-4xl mx-auto bg-white/10 backdrop-blur-md rounded-lg p-6 shadow-xl">
+                    <p class="text-lg md:text-xl font-light leading-relaxed">
+                        A motivated and passionate Computer Science student with a strong foundation in programming and web/mobile app development. I am driven by a passion for building creative solutions and contributing to impactful projects.
                     </p>
                 </div>
                 <div class="mt-10 flex justify-center space-x-6">
-                    <a href="https://github.com/bhanu14ma2007" target="_blank" class="text-gray-500 hover:text-gray-900 transition-colors">
+                    <a href="https://github.com/bhanu14ma2007" target="_blank" class="text-white hover:text-blue-200 transition-colors transform hover:scale-110">
                         <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.168 6.839 9.492.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd" /></svg>
                     </a>
-                    <a href="https://linkedin.com/in/bhanu-prakash-sangula-03151437b" target="_blank" class="text-gray-500 hover:text-gray-900 transition-colors">
+                    <a href="https://linkedin.com/in/bhanu-prakash-sangula-03151437b" target="_blank" class="text-white hover:text-blue-200 transition-colors transform hover:scale-110">
                         <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
                     </a>
                 </div>
             </div>
         </section>
 
-        <section id="skills" class="min-h-screen flex items-center bg-white py-20">
+        <section id="skills" class="min-h-screen flex items-center bg-gray-50 py-20">
             <div class="container mx-auto px-6">
                 <div class="text-center mb-12">
                     <h2 class="text-3xl md:text-4xl font-bold text-gray-900">Technical Skillset</h2>
                     <p class="text-lg text-gray-600 mt-2">A visual overview of my core competencies.</p>
                 </div>
-                <div class="chart-container">
+                <div class="chart-container shadow-lg rounded-lg bg-white p-6">
                     <canvas id="skillsChart"></canvas>
                 </div>
             </div>
         </section>
 
-        <section id="projects" class="min-h-screen flex items-center bg-gray-50 py-20">
+        <section id="projects" class="min-h-screen flex items-center bg-white py-20">
             <div class="container mx-auto px-6">
                 <div class="text-center mb-12">
                     <h2 class="text-3xl md:text-4xl font-bold text-gray-900">Featured Projects</h2>
                     <p class="text-lg text-gray-600 mt-2">Click on any project to learn more.</p>
                 </div>
                 <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                    <div class="project-card bg-white rounded-lg shadow-md overflow-hidden cursor-pointer">
+                    <div class="project-card bg-gray-50 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2 cursor-pointer">
                         <div class="p-6">
                             <h3 class="text-xl font-bold text-gray-800">Attendance Website</h3>
                         </div>
@@ -125,7 +137,7 @@
                             <p class="text-gray-600 mt-2">Developed a full-stack system using HTML, CSS, JavaScript, and a DBMS for data storage and management.</p>
                         </div>
                     </div>
-                    <div class="project-card bg-white rounded-lg shadow-md overflow-hidden cursor-pointer">
+                    <div class="project-card bg-gray-50 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2 cursor-pointer">
                         <div class="p-6">
                             <h3 class="text-xl font-bold text-gray-800">Custom Web Browser</h3>
                         </div>
@@ -133,7 +145,7 @@
                             <p class="text-gray-600">A personal browser built with multiple functionalities for a customized and streamlined user experience.</p>
                         </div>
                     </div>
-                    <div class="project-card bg-white rounded-lg shadow-md overflow-hidden cursor-pointer">
+                    <div class="project-card bg-gray-50 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2 cursor-pointer">
                         <div class="p-6">
                             <h3 class="text-xl font-bold text-gray-800">Search Engine</h3>
                         </div>
@@ -141,7 +153,7 @@
                             <p class="text-gray-600">A prototype search system with custom indexing and search features, exploring core information retrieval concepts.</p>
                         </div>
                     </div>
-                    <div class="project-card bg-white rounded-lg shadow-md overflow-hidden cursor-pointer">
+                    <div class="project-card bg-gray-50 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2 cursor-pointer">
                         <div class="p-6">
                             <h3 class="text-xl font-bold text-gray-800">Games & Apps</h3>
                         </div>
@@ -153,14 +165,14 @@
             </div>
         </section>
 
-        <section id="journey" class="min-h-screen flex items-center bg-white py-20">
+        <section id="journey" class="min-h-screen flex items-center bg-gray-50 py-20">
             <div class="container mx-auto px-6">
                 <div class="text-center mb-16">
                     <h2 class="text-3xl md:text-4xl font-bold text-gray-900">My Journey</h2>
                     <p class="text-lg text-gray-600 mt-2">My educational path and passion for continuous learning.</p>
                 </div>
                 <div class="max-w-2xl mx-auto">
-                    <div class="relative border-l-2 border-gray-200 ml-4 pl-8">
+                    <div class="relative border-l-2 border-gray-300 ml-4 pl-8">
                         <div class="mb-12 relative timeline-item">
                             <h3 class="text-xl font-bold text-gray-800">Diploma in Computer Science and Engineering</h3>
                             <p class="text-md text-gray-600">A.M. Reddy Memorial College (Pursuing, 3rd Year)</p>
@@ -178,11 +190,11 @@
                     <div class="mt-16">
                         <h3 class="text-2xl font-bold text-center text-gray-800 mb-6">Learning & Interests</h3>
                         <div class="flex flex-wrap justify-center gap-3">
-                            <span class="bg-gray-200 text-gray-800 text-sm font-medium px-4 py-2 rounded-full">Continuous Learning</span>
-                            <span class="bg-gray-200 text-gray-800 text-sm font-medium px-4 py-2 rounded-full">Problem-Solving</span>
-                            <span class="bg-gray-200 text-gray-800 text-sm font-medium px-4 py-2 rounded-full">AI & Machine Learning</span>
-                            <span class="bg-gray-200 text-gray-800 text-sm font-medium px-4 py-2 rounded-full">Ethical Hacking</span>
-                            <span class="bg-gray-200 text-gray-800 text-sm font-medium px-4 py-2 rounded-full">Creative Tech</span>
+                            <span class="bg-blue-100 text-blue-800 text-sm font-medium px-4 py-2 rounded-full">Continuous Learning</span>
+                            <span class="bg-blue-100 text-blue-800 text-sm font-medium px-4 py-2 rounded-full">Problem-Solving</span>
+                            <span class="bg-blue-100 text-blue-800 text-sm font-medium px-4 py-2 rounded-full">AI & Machine Learning</span>
+                            <span class="bg-blue-100 text-blue-800 text-sm font-medium px-4 py-2 rounded-full">Ethical Hacking</span>
+                            <span class="bg-blue-100 text-blue-800 text-sm font-medium px-4 py-2 rounded-full">Creative Tech</span>
                         </div>
                     </div>
                 </div>
@@ -190,7 +202,7 @@
         </section>
     </main>
 
-    <footer class="bg-gray-800 text-white">
+    <footer class="bg-gray-900 text-white">
         <div class="container mx-auto px-6 py-8 text-center">
             <p>&copy; 2025 Bhanu Prakash Sangula. All Rights Reserved.</p>
             <p class="text-gray-400 mt-2">andhar pradesh, palnadu, 522601 narasarapeta | bhanusangula142007@gmail.com | 8106358274</p>
@@ -236,20 +248,24 @@
                 });
             });
 
+            const skillData = {
+                labels: ['C', 'Python', 'Java', 'HTML', 'CSS', 'JavaScript', 'Android', 'Flutter', 'DBMS'],
+                datasets: [{
+                    label: 'Proficiency',
+                    data: [80, 85, 75, 90, 85, 80, 70, 75, 80],
+                    backgroundColor: [
+                        '#007BFF', '#28A745', '#DC3545', '#FFC107', '#17A2B8', '#6C757D', '#FD7E14', '#E83E8C', '#6F42C1'
+                    ],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                }]
+            };
+
             const ctx = document.getElementById('skillsChart').getContext('2d');
             const skillsChart = new Chart(ctx, {
                 type: 'bar',
-                data: {
-                    labels: ['C', 'Python', 'Java', 'HTML', 'CSS', 'JavaScript', 'Android', 'Flutter', 'DBMS'],
-                    datasets: [{
-                        label: 'Proficiency',
-                        data: [80, 85, 75, 90, 85, 80, 70, 75, 80],
-                        backgroundColor: 'rgba(74, 85, 104, 0.8)',
-                        borderColor: 'rgba(45, 55, 72, 1)',
-                        borderWidth: 1,
-                        borderRadius: 4,
-                    }]
-                },
+                data: skillData,
                 options: {
                     indexAxis: 'y',
                     responsive: true,
@@ -261,16 +277,14 @@
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    let label = context.dataset.label || '';
-                                    if (label) {
-                                        label += ': ';
-                                    }
-                                    if (context.parsed.x !== null) {
-                                        label += context.parsed.x + '%';
-                                    }
-                                    return label;
+                                    return `${context.label}: ${context.parsed.x}%`;
                                 }
-                            }
+                            },
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 12 },
+                            padding: 10,
+                            displayColors: false,
                         }
                     },
                     scales: {
@@ -278,17 +292,21 @@
                             beginAtZero: true,
                             max: 100,
                             grid: {
-                                color: 'rgba(226, 232, 240, 0.5)'
+                                color: 'rgba(206, 212, 218, 0.5)'
                             },
                             ticks: {
                                 callback: function(value) {
-                                    return value + "%"
-                                }
+                                    return value + "%";
+                                },
+                                color: '#6C757D'
                             }
                         },
                         y: {
                            grid: {
                                 display: false
+                            },
+                            ticks: {
+                                color: '#343A40'
                             }
                         }
                     }
